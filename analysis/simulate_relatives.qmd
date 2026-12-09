@@ -306,9 +306,13 @@ ggsave(file = file.path(output_path, "fertility_sibling_model_fit_pmf.pdf"), wid
 
 ## Simulate relative counts for each fertility and sibling model
 
-We run the relationship calculations under fixed-mean, Poisson, and ZINB assumptions. The illustrative generation mapping is focal = 1990, parent = 1970, and grandparent = 1950, corresponding to roughly 20-year generational spacing.
+We run the relationship calculations under fixed-mean, Poisson, and ZINB assumptions. The illustrative generation mapping is focal = 1990, parent = 1970, and grandparent = 1950, corresponding to roughly 20-year generational spacing. The random seed is fixed (`set.seed(12345)`) so the results are exactly reproducible.
 
 ```{r simulate-relative-counts}
+# Fixed seed so the simulated counts (Table 3, Figures 4-5) are reproducible.
+# Set immediately before the draws so earlier chunks cannot shift the stream.
+set.seed(12345)
+
 relative_counts <- list(
   # Fixed-mean baseline: replace each draw with the empirical mean.
   fixed = simulate_relatives_fixed(

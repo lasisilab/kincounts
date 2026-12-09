@@ -16,6 +16,9 @@ library(knitr)    ## kable
 library(ggplot2)
 library(viridisLite)
 
+# Fixed seed so the simulated fertility/sibling checks below are reproducible.
+set.seed(12345)
+
 fertility_sibling_palette <- setNames(
   viridis(2, option = "D", begin = 0.2, end = 0.85),
   c("Fertility", "Sibling")
