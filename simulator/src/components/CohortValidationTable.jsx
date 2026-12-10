@@ -21,8 +21,6 @@ export default function CohortValidationTable({ dataset }) {
 
     // ── Sibling stats ──
     // ZINB sibling stats stored directly from repo's fertility_estimation.csv
-    // (avoids rounding errors that arise from analytically recomputing NB(mu*(theta+1)/theta, theta+1)
-    //  using the 3-decimal-place rounded mu/theta params stored in IPUMS_COHORTS)
     //
     // Poisson: sibling ~ Poisson(empMean) — same distribution, mean = variance
     const poisSibMu  = c.empMean

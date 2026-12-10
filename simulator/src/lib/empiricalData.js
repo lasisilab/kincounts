@@ -28,7 +28,7 @@ export const IPUMS_COHORTS = [
     zinbVariance: 6.66793,
     empSiblingMean: 4.19175, empSiblingVariance: 8.89065,
     zinbSiblingMean: 4.18418, zinbSiblingVariance: 9.37581,
-    mu: 2.943, theta: 2.372, pi0: 0.043,
+    mu: 2.943409, theta: 2.372234, pi0: 0.042626,
     sampleSize: 64760,
   },
   {
@@ -37,7 +37,7 @@ export const IPUMS_COHORTS = [
     zinbVariance: 5.35937,
     empSiblingMean: 3.69882, empSiblingVariance: 8.51465,
     zinbSiblingMean: 3.63543, zinbSiblingVariance: 7.91489,
-    mu: 2.458, theta: 2.088, pi0: 0.012,
+    mu: 2.458279, theta: 2.088325, pi0: 0.011806,
     sampleSize: 86233,
   },
   {
@@ -46,7 +46,7 @@ export const IPUMS_COHORTS = [
     zinbVariance: 4.47304,
     empSiblingMean: 3.34383, empSiblingVariance: 7.05668,
     zinbSiblingMean: 3.25880, zinbSiblingVariance: 5.57870,
-    mu: 2.547, theta: 3.578, pi0: 0.067,
+    mu: 2.546908, theta: 3.577675, pi0: 0.066717,
     sampleSize: 109678,
   },
   {
@@ -55,7 +55,7 @@ export const IPUMS_COHORTS = [
     zinbVariance: 4.62013,
     empSiblingMean: 3.53174, empSiblingVariance: 6.34570,
     zinbSiblingMean: 3.47320, zinbSiblingVariance: 4.99107,
-    mu: 3.036, theta: 6.947, pi0: 0.060,
+    mu: 3.036172, theta: 6.947351, pi0: 0.059717,
     sampleSize: 613086,
   },
   {
@@ -64,7 +64,7 @@ export const IPUMS_COHORTS = [
     zinbVariance: 4.08293,
     empSiblingMean: 3.41201, empSiblingVariance: 5.02632,
     zinbSiblingMean: 3.38672, zinbSiblingVariance: 3.93837,
-    mu: 3.224, theta: 19.792, pi0: 0.055,
+    mu: 3.223828, theta: 19.791801, pi0: 0.054999,
     sampleSize: 587159,
   },
 ]

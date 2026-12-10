@@ -5,6 +5,13 @@ import {
   siblingFromZINB,
 } from './distributions.js'
 
+// Largest family size a single draw can produce, matching max_kids in
+// analysis/simulate_relatives.qmd and the 12+ recoding of the census data: a
+// woman has at most 12 children, so a person has at most 11 siblings. Without
+// these limits the ZINB variances come out well above Table 3 of the paper.
+export const MAX_CHILDREN = 12
+export const MAX_SIBLINGS = MAX_CHILDREN - 1
+
 // Stochastic rounding: fills an Int32Array so values average to `mean`
 function fillFixed(arr, mean) {
   const lo = Math.floor(mean)
@@ -24,6 +31,12 @@ function fillFixed(arr, mean) {
  * zinb    – ZINB(mu, theta, pi0) fertility; sibling dist is NB(mu*(θ+1)/θ, θ+1)
  * fixed   – fertility and sibling sizes treated as fixed at their respective means
  *           (fertMean and sibMean are independent inputs per generation)
+ *
+ * Poisson and ZINB draws are limited to MAX_CHILDREN / MAX_SIBLINGS.
+ *
+ * The fixed model has no variation, but its values are rarely whole numbers. Its
+ * arrays split each value between the two nearest counts so it can be charted;
+ * the exact values are returned as `fixedValues` for the summary statistics.
  *
  * Generations
  * -----------
@@ -61,19 +74,32 @@ export function simulateKin({ model, focal, parent, grandparent, nSim, seed }) {
     fillFixed(auntsUncles,   fixedAU)
     fillFixed(cousins,       fixedCos)
     fillFixed(niecesNephews, fixedNN)
-    return { children, siblings, auntsUncles, cousins, niecesNephews }
+    return {
+      children, siblings, auntsUncles, cousins, niecesNephews,
+      fixedValues: {
+        children:      fixedChildren,
+        siblings:      fixedSibs,
+        auntsUncles:   fixedAU,
+        cousins:       fixedCos,
+        niecesNephews: fixedNN,
+      },
+    }
   }
 
   // ── Helpers ─────────────────────────────────────────────────────────────────
   function sampleFert(gen) {
-    if (model === 'poisson') return poissonSample(gen.mu, rng)
-    return zinbSample(gen.mu, gen.theta, gen.pi0, rng)
+    const n = model === 'poisson'
+      ? poissonSample(gen.mu, rng)
+      : zinbSample(gen.mu, gen.theta, gen.pi0, rng)
+    return Math.min(n, MAX_CHILDREN)
   }
 
   function sampleSib(gen) {
     // ZINB sibling dist: NB(mu*(θ+1)/θ, θ+1) — π₀ disappears
-    if (model === 'poisson') return poissonSample(gen.mu, rng)
-    return siblingFromZINB(gen.mu, gen.theta, rng)
+    const n = model === 'poisson'
+      ? poissonSample(gen.mu, rng)
+      : siblingFromZINB(gen.mu, gen.theta, rng)
+    return Math.min(n, MAX_SIBLINGS)
   }
 
   // ── Poisson / ZINB ──────────────────────────────────────────────────────────

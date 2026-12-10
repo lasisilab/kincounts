@@ -6,8 +6,11 @@
 // (matching how the app bins fertility). It is initialized by method-of-moments
 // and refined with Nelder–Mead in a transformed (unconstrained) parameter space:
 //   mu = exp(a) > 0,  theta = exp(b) > 0,  pi0 = logistic(c) ∈ (0, 1).
-// The Fertility Fit view shows the resulting total-variation discrepancy, so the
-// quality of an in-browser fit is always visible rather than assumed.
+// The Fertility Fit view shows the moment errors, χ²/df and ΔAIC, so the quality
+// of an in-browser fit is always visible rather than assumed.
+//
+// The paper's fit (pscl::zeroinfl in fert_model.qmd) treats the 12+ group as
+// exactly 12, so fitting the census counts here gives slightly different values.
 
 import { zinbPMF } from './distributions.js'
 

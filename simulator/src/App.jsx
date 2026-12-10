@@ -18,7 +18,7 @@ const DEFAULT_KIN = {
 
 const TABS = [
   { id: 'fit', label: 'Fertility Fit',
-    desc: 'The empirical fertility and sibling distributions from the data, and how the ZINB, Poisson, and fixed-mean models capture them.' },
+    desc: 'The empirical fertility and sibling distributions from the data, and how well the ZINB and Poisson models capture them.' },
   { id: 'sim', label: 'Simulator',
     desc: 'Simulate kin-count distributions under a chosen fertility model across three generations.' },
 ]
