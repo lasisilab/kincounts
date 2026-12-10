@@ -289,9 +289,36 @@ param_fert <- fertility_data %>%
   group_modify(~ fit_fert(.x)) %>%
   ungroup()
 
-# Write the fitted parameters so downstream notebooks read them instead of
-# hard-coding the values.
-write.csv(param_fert, file.path(output_path, "fertility_parameters.csv"), row.names = FALSE)
+# Downstream notebooks read the fitted parameters from this file. zeroinfl() can
+# differ around the 5th decimal between computers, which is enough to shift the
+# simulated counts. So the saved estimates are kept by default, after checking
+# that this refit agrees with them. Set KINCOUNTS_UPDATE_PARAMETERS=true to
+# replace them, e.g. after changing the data or the model.
+params_file <- file.path(output_path, "fertility_parameters.csv")
+update_params <- tolower(Sys.getenv("KINCOUNTS_UPDATE_PARAMETERS", "false")) %in%
+  c("true", "1", "yes")
+
+if (update_params || !file.exists(params_file)) {
+  write.csv(param_fert, params_file, row.names = FALSE)
+} else {
+  saved_params <- read_csv(params_file, show_col_types = FALSE)
+  agrees <- identical(dim(saved_params), dim(param_fert)) &&
+    all(saved_params$Year == param_fert$Year) &&
+    all(saved_params$Model == param_fert$Model) &&
+    all(mapply(
+      function(saved, refit) all(saved == refit | abs(saved - refit) < 1e-3),
+      saved_params[c("mu", "size", "pi0")],
+      param_fert[c("mu", "size", "pi0")]
+    ))
+  if (!agrees) {
+    stop(
+      "The refitted parameters do not match output/fertility_parameters.csv. ",
+      "If the data or model changed, render with KINCOUNTS_UPDATE_PARAMETERS=true.",
+      call. = FALSE
+    )
+  }
+  param_fert <- saved_params
+}
 ```
 
 ## Estimated fertility parameters
