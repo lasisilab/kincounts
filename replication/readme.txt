@@ -188,10 +188,14 @@ need the raw data (see Section 5).
 Each render produces an HTML report next to the .qmd file and writes its
 tables and figures to output/.
 
-Note: the model-fitting step (pscl::zeroinfl) can give parameter values
-that differ in the 5th decimal place across operating systems or package
-versions. This does not affect any value reported in the article (all
-reported to 3 decimals).
+Note on exact reproduction: the model-fitting step (pscl::zeroinfl) can
+give parameter values that differ around the 6th decimal place across
+operating systems or package versions. Table 2 is unaffected, but because
+the simulation draws depend on these parameters, such differences can
+shift the most tail-sensitive cell of Table 3 (ZINB variance of first
+cousins) in the second decimal. To reproduce Table 3 exactly, run
+simulate_relatives.qmd with the parameter file supplied in output/
+(fertility_parameters.csv), i.e. without re-running fert_model.qmd first.
 
 
 5. RAW DATA: ACCESS AND REBUILDING (OPTIONAL)
