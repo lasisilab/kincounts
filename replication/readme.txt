@@ -28,8 +28,10 @@ aggregate counts and distributions (no person-level records) and are
 sufficient to reproduce all results. Section 5 explains how to rebuild them
 from a fresh IPUMS extract.
 
-The simulations use a fixed random seed, set.seed(12345), so the
-simulated results (Table 3, Figures 4-5) are reproduced exactly.
+The simulations use a fixed random seed, set.seed(12345), and the saved
+model parameters in output/fertility_parameters.csv, so the simulated
+results in Table 3 are reproduced exactly as printed. Keep that file in
+place (see Section 4).
 
 
 2. FILE DESCRIPTIONS
@@ -105,7 +107,8 @@ person-level records. Written by preprocess.qmd.
         by the interactive simulator. Not used for the article's results.
 
 Expected results (output/): written by the code; included so a rerun can
-be compared with the article. Rerunning the code overwrites them.
+be compared with the article. Rerunning the code overwrites them, except
+fertility_parameters.csv, which is kept (see Section 4).
   fertility_parameters.csv    Fitted Poisson and ZINB parameters (mu,
                               size, pi0) by Year. Read by
                               simulate_relatives.qmd.
@@ -129,34 +132,26 @@ be compared with the article. Rerunning the code overwrites them.
 3. SOFTWARE REQUIREMENTS
 ------------------------
 
-Results were produced with:
+Results were reproduced with:
 
-  R        4.6.0    [TODO: confirm on the final-run machine]
-  Quarto   1.8.27   [TODO: confirm on the final-run machine]
-  OS       [TODO: e.g. macOS 15.x]
+  R        4.6.0
+  Quarto   1.8.27
+  OS       Windows 11 x64 (build 26300)
 
 R packages and versions:
 
-  dplyr        [TODO]
-  tidyr        [TODO]
-  readr        [TODO]
-  ggplot2      [TODO]
-  MASS         [TODO]
-  pscl         [TODO]
-  knitr        [TODO]
-  purrr        [TODO]
-  tibble       [TODO]
-  MetBrewer    [TODO]
-  viridisLite  [TODO]
-  ipumsr       [TODO]   (only needed to rebuild from raw IPUMS data)
-
-  [TODO: fill these in by running the following in R on the machine that
-  produced the paper's results, then delete this note:
-    pkgs <- c("dplyr","tidyr","readr","ggplot2","MASS","pscl","knitr",
-              "purrr","tibble","MetBrewer","viridisLite","ipumsr")
-    cat(R.version.string, "\n")
-    for (p in pkgs) cat(sprintf("  %-12s %s\n", p, packageVersion(p)))
-    system("quarto --version")                                         ]
+  dplyr        1.2.1
+  tidyr        1.3.2
+  readr        2.2.0
+  ggplot2      4.0.5
+  MASS         7.3-65
+  pscl         1.5.9
+  knitr        1.52
+  purrr        1.2.2
+  tibble       3.3.1
+  MetBrewer    0.2.0
+  viridisLite  0.4.3
+  ipumsr       0.10.0   (only used to rebuild from raw IPUMS data)
 
 To install the packages, run from this folder:
 
@@ -170,17 +165,16 @@ R 3.6.0. Any R version >= 3.6.0 gives the same simulated values.
 4. HOW TO REPRODUCE THE RESULTS
 -------------------------------
 
-Run the notebooks from this folder, in this order. fert_model.qmd and
-simulate_relatives.qmd together take about 1.5 minutes on a standard
-laptop; preprocess.qmd only loads the aggregate files and is quick
-[TODO: confirm total time on the final-run machine]:
+Run the notebooks from this folder, in this order. The full run took about
+4 to 6 minutes on the Windows 11 computer described in Section 3, most of
+it in fert_model.qmd; times vary by computer:
 
   quarto render analysis/preprocess.qmd
   quarto render analysis/fert_model.qmd
   quarto render analysis/simulate_relatives.qmd
 
-Order matters: fert_model.qmd writes output/fertility_parameters.csv and
-output/fertility_estimation.csv, which simulate_relatives.qmd reads.
+Order matters: simulate_relatives.qmd reads output/fertility_parameters.csv
+and output/fertility_estimation.csv, which belong to fert_model.qmd.
 
 preprocess.qmd loads the committed aggregate files by default and does not
 need the raw data (see Section 5).
@@ -188,14 +182,19 @@ need the raw data (see Section 5).
 Each render produces an HTML report next to the .qmd file and writes its
 tables and figures to output/.
 
-Note on exact reproduction: the model-fitting step (pscl::zeroinfl) can
-give parameter values that differ around the 6th decimal place across
-operating systems or package versions. Table 2 is unaffected, but because
-the simulation draws depend on these parameters, such differences can
-shift the most tail-sensitive cell of Table 3 (ZINB variance of first
-cousins) in the second decimal. To reproduce Table 3 exactly, run
-simulate_relatives.qmd with the parameter file supplied in output/
-(fertility_parameters.csv), i.e. without re-running fert_model.qmd first.
+Saved model parameters: the model-fitting step (pscl::zeroinfl) uses a
+numerical search, not random numbers, so the seed does not affect it. Its
+estimates can differ around the 5th decimal place across computers, which
+is enough to shift the most tail-sensitive cell of Table 3 (ZINB variance
+of first cousins) in the second decimal. fert_model.qmd therefore refits the
+models, checks that the estimates agree with the saved ones in
+output/fertility_parameters.csv (within 0.001), and then uses the saved
+ones. It stops with an error if they do not agree.
+
+To replace the saved parameters with your own estimates, for example after
+changing the data or the model, run:
+
+  KINCOUNTS_UPDATE_PARAMETERS=true quarto render analysis/fert_model.qmd
 
 
 5. RAW DATA: ACCESS AND REBUILDING (OPTIONAL)
@@ -212,11 +211,13 @@ data.
 To rebuild data/processed/ from raw data:
 
 1. Register at https://usa.ipums.org/usa/ and request an extract with:
-     Samples:    1950 1%, 1960 1%, 1970 1%, 1980 5% and 1990 5%
-                 U.S. Census samples
-                 [TODO: confirm against the IPUMS extract history; these
-                 are inferred from the person weights in data/processed/,
-                 and the 1970 1% form (e.g. Form 1 or Form 2) is unknown]
+     Samples (IPUMS SAMPLE code in parentheses):
+                 1950 1%                 (195001)
+                   [TODO: confirm 1950 against the extract codebook]
+                 1960 1%                 (196001)
+                 1970 Form 1 State (1%)  (197001)
+                 1980 5%                 (198001)
+                 1990 5%                 (199001)
      Variables:  YEAR, PERWT, SEX, AGE, BIRTHYR, MARST, GQ, CHBORN
      Format:     fixed-width (.dat.gz) with DDI codebook (.xml)
 2. Place the .dat.gz and .xml files in data/raw/ (create the folder).
