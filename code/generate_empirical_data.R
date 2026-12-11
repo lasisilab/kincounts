@@ -60,7 +60,7 @@ entries <- vapply(years, function(y) {
       "    zinbVariance: %.5f,",
       "    empSiblingMean: %.5f, empSiblingVariance: %.5f,",
       "    zinbSiblingMean: %.5f, zinbSiblingVariance: %.5f,",
-      "    mu: %.3f, theta: %.3f, pi0: %.3f,",
+      "    mu: %.6f, theta: %.6f, pi0: %.6f,",
       "    sampleSize: %d,",
       "  },",
       sep = "\n"

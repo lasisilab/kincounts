@@ -34,10 +34,12 @@ export const IPUMS_DATASET = {
   provenance: {
     source: 'IPUMS USA (Ruggles et al.), decennial census microdata',
     variable: 'CHBORN — children ever born (excludes stillbirths, adopted, and stepchildren)',
-    sample: 'Women aged 50–59 at each census, 1950–1990 — chosen to capture completed fertility while limiting mortality selection',
+    sample: 'Women aged 50–59 at each census, 1950–1990 — chosen to capture completed fertility while limiting mortality selection. For 1950, women aged 60–69 in the 1960 census are used instead, because only about 30% of women were asked the question in 1950',
     // Short form of `sample` for inline use in the generation diagram. Only
     // datasets that know their own sample definition supply this.
     sampleShort: 'women aged 50–59',
+    // Years whose women were not sampled that way.
+    sampleShortByYear: { 1950: 'women aged 60–69 in the 1960 census, standing in for ages 50–59 in 1950' },
     cohorts: 'Decade birth cohorts, 1891–1940',
     caveat: 'In the earliest censuses the children-ever-born question covered only ever-married women (1950–1960). Early-cohort fertility therefore excludes never-married mothers; see the methods page.',
     // Rendered Quarto methods page (GitHub Pages). Update if the Pages URL differs.
@@ -58,7 +60,7 @@ export const IPUMS_DATASET = {
 // read into the sentence — it stays the user's own words without the diagram
 // asserting what they mean.
 export function describeMothers(dataset, cohort) {
-  const sampleShort = dataset.provenance?.sampleShort
+  const sampleShort = dataset.provenance?.sampleShortByYear?.[cohort.year] ?? dataset.provenance?.sampleShort
   if (sampleShort) {
     return `${sampleShort}${cohort.cohort ? `, born ${cohort.cohort}` : ''}`
   }

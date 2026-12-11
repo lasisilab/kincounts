@@ -54,6 +54,16 @@ export function computeStats(arr) {
 }
 
 /**
+ * Summary statistics for one kin type of a simulateKin() result. The fixed model
+ * reports its exact value with zero variance, not the rounded counts it charts.
+ */
+export function kinStats(results, key) {
+  const fixed = results.fixedValues?.[key]
+  if (fixed !== undefined) return { mean: fixed, variance: 0, pZero: fixed === 0 ? 1 : 0 }
+  return computeStats(results[key])
+}
+
+/**
  * Convert a raw count array to a PMF array for Recharts.
  * Returns [{ count: k, probability: p }, ...]
  */

@@ -1,4 +1,4 @@
-import { computeStats } from '../lib/statsUtils.js'
+import { kinStats } from '../lib/statsUtils.js'
 import { downloadCSV } from '../lib/exportUtils.js'
 
 const KIN_LABELS = {
@@ -20,7 +20,7 @@ export default function SummaryStats({ results, selectedKin }) {
 
   function handleExport() {
     const rows = active.map(key => {
-      const { mean, variance, pZero } = computeStats(results[key])
+      const { mean, variance, pZero } = kinStats(results, key)
       return { kinType: KIN_LABELS[key] ?? key, mean, variance, pZero }
     })
     downloadCSV('kin_summary_stats.csv', rows, ['kinType', 'mean', 'variance', 'pZero'])
@@ -42,9 +42,8 @@ export default function SummaryStats({ results, selectedKin }) {
       </thead>
       <tbody>
         {active.map(key => {
-          const arr = results[key]
-          if (!arr) return null
-          const { mean, variance, pZero } = computeStats(arr)
+          if (!results[key]) return null
+          const { mean, variance, pZero } = kinStats(results, key)
           return (
             <tr key={key}>
               <td>{KIN_LABELS[key]}</td>

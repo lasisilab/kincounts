@@ -4,6 +4,7 @@ import {
   Tooltip, Legend, ResponsiveContainer,
 } from 'recharts'
 import { arrayToPMF, mergePMFs } from '../lib/statsUtils.js'
+import { MAX_CHILDREN, MAX_SIBLINGS } from '../lib/kinSimulator.js'
 import { KIN_DISPLAY_CAPS } from '../lib/empiricalData.js'
 import { downloadCSV, downloadChartPng, svgFromRef } from '../lib/exportUtils.js'
 
@@ -58,6 +59,9 @@ export default function ResultsChart({ results, selectedKin }) {
       <div className="chart-toolbar">
         <p className="chart-cap-note">
           X-axis capped at empirical 99.9th-percentile maxima — tail mass folded into final bin.
+          {results.fixedValues
+            ? ' A fixed value that is not a whole number is split between the two nearest counts.'
+            : ` Each draw is limited to ${MAX_CHILDREN} children or ${MAX_SIBLINGS} siblings, as in the paper’s analysis code.`}
         </p>
         <div className="chart-export">
           <button onClick={() => downloadCSV('kin_distributions.csv', data, ['count', ...active])}>CSV</button>

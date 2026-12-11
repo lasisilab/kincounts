@@ -58,7 +58,9 @@ export default function DataImport({ onLoad, onClose }) {
         Provide fertility as <strong>raw counts</strong> — the number of women with each
         number of children ever born, per year. The app computes the empirical
         distribution and fits Poisson and ZINB models to your data.
-        The top child count is treated as “that many or more”.
+        Counts of 12 or more children are grouped and fitted as “12 or more”. The paper’s
+        fit treats that group as exactly 12, so uploading the same census counts gives
+        slightly different ZINB estimates.
       </p>
 
       <ol className="import-steps">
