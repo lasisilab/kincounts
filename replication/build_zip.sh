@@ -88,7 +88,16 @@ done
 
 mkdir -p "$dist"
 rm -f "$dist/$name.zip"
-(cd "$stage" && zip -qrX "$name.zip" "$name")
+# Use zip if available; otherwise Windows' built-in tar, which writes zip
+# files with -a (Git Bash on Windows has no zip).
+if command -v zip >/dev/null 2>&1; then
+  (cd "$stage" && zip -qrX "$name.zip" "$name")
+elif [[ -x /c/Windows/System32/tar.exe ]]; then
+  (cd "$stage" && /c/Windows/System32/tar.exe -a -cf "$name.zip" "$name")
+else
+  echo "Stopping: neither zip nor Windows tar.exe was found." >&2
+  exit 1
+fi
 mv "$stage/$name.zip" "$dist/$name.zip"
 cp replication/readme.txt "$dist/readme.txt"
 
