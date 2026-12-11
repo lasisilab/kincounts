@@ -12,3 +12,6 @@
 
 # Local planning notes
 /notes/
+
+# Built replication package (rebuild with replication/build_zip.sh)
+/replication/dist/
